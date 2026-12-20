@@ -2,11 +2,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { convertClass, SPACER, RADIUS } from '../src/classes.js'
+import { convertClass, SPACER, RADIUS, FONT, DISPLAY } from '../src/classes.js'
 import { CONTEXT } from '../src/convert.js'
 import { NOTES } from '../src/notes.js'
 
-const { v5, v6, spacer5, spacer6, radius5, radius6 } = JSON.parse(fs.readFileSync(new URL('./classes.json', import.meta.url)))
+const { v5, v6, spacer5, spacer6, radius5, radius6, font5, font6 } = JSON.parse(fs.readFileSync(new URL('./classes.json', import.meta.url)))
 const inV6 = new Set(v6)
 
 test('every v5 class that v6 removed has a rule', () => {
@@ -35,6 +35,19 @@ test('a class removed without a replacement always has a note', () => {
 test('spacing and radius keep their size in rem', () => {
   for (const k in SPACER) assert.equal(spacer6[SPACER[k]], spacer5[k], `spacer ${k}`)
   for (const k in RADIUS) if (k !== '5') assert.equal(radius6[RADIUS[k]], radius5[k], `radius ${k}`)
+})
+
+test('text gets the v6 size closest to the v5 one on a desktop, and on a phone when two tie', () => {
+  const at = ([min, rem, vw, max], px) => Math.max(min * 16, Math.min(max * 16, rem * 16 + vw * px / 100))
+  for (const [prefix, map] of [['fs', FONT], ['display', DISPLAY]]) {
+    for (const k in map) {
+      const { fluid, wide } = font5[`${prefix}-${k}`]
+      const desktop = (size) => Math.abs(at(font6[size], 1280) - wide * 16)
+      const phone = (size) => Math.abs(at(font6[size], 390) - at(fluid, 390))
+      const best = Object.keys(font6).sort((x, y) => desktop(x) - desktop(y) || phone(x) - phone(y))[0]
+      assert.equal(map[k], best, `${prefix}-${k}`)
+    }
+  }
 })
 
 test('every note id exists', () => {

@@ -9,7 +9,7 @@ const ICON = '<svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" vie
   'stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>'
 
 /** Classes whose result depends on the element or its neighbours; handled below, not in classes.js. */
-export const CONTEXT = new Set(['ratio', 'btn-close-white', 'navbar-dark', 'dropdown-menu-dark', 'carousel-dark',
+export const CONTEXT = new Set(['ratio', 'btn-close-white', 'navbar-dark', 'dropdown-menu-dark', 'carousel-dark', 'table-dark',
   'form-check', 'form-check-input', 'form-switch', 'collapsed', 'card-title', 'card-text'])
 
 const has = (el, ...cs) => cs.some((c) => el.classes.includes(c))
@@ -79,10 +79,8 @@ function structure (el, all, note) {
     }
     if (el.add.some((c) => c.startsWith('theme-'))) el.drop.add('text-dark').add('text-white')
   }
-  if (has(el, 'carousel')) {
-    if (find(el, (e) => has(e, 'carousel-control-prev', 'carousel-indicators', 'carousel-caption')).length) el.add.push('carousel-overlay')
-  }
-  for (const dark of ['btn-close-white', 'navbar-dark', 'dropdown-menu-dark', 'carousel-dark']) {
+  if (has(el, 'carousel')) carousel(el, note)
+  for (const dark of ['btn-close-white', 'navbar-dark', 'dropdown-menu-dark', 'carousel-dark', 'table-dark']) {
     if (has(el, dark)) { el.drop.add(dark); if (!el.attr('data-bs-theme')) el.set['data-bs-theme'] = 'dark' }
   }
   if (has(el, 'needs-validation')) { el.drop.add('needs-validation'); el.set['data-bs-validate'] = ''; el.set.novalidate = el.attr('novalidate') ? el.attr('novalidate').value ?? '' : undefined }
@@ -142,7 +140,6 @@ function menu (el, note) {
   else if (where !== 'bottom-start' && !toggle.attr('data-bs-placement')) toggle.set['data-bs-placement'] = where
   if (toggle && has(toggle, 'dropdown-toggle')) note('caret', toggle)
   for (const c of el.classes) if (/^dropdown-menu-(?!dark)/.test(c)) el.drop.add(c)
-  if (wrapper?.tag === 'div' && wrapper.attrs.length === 1 && wrapper.classes.length === 1 && has(wrapper, 'dropdown', 'dropup', 'dropend', 'dropstart')) wrapper.unwrap = true
   if (el.tag !== 'ul') return
   el.newTag = 'div'
   for (const li of el.children) {
@@ -172,6 +169,28 @@ function navbar (el, all, note) {
   el.append = (nl ? '  ' : '') + '</div>' + el.newline
   for (const n of find(el, (e) => has(e, 'navbar-nav') && !has(e, 'nav'))) n.add.unshift('nav')
   note('navbar-drawer', el)
+}
+
+// v5 drew the controls, dots and captions on top of the slides. v6 stacks them unless told otherwise.
+function carousel (el, note) {
+  const dots = find(el, (e) => has(e, 'carousel-indicators'))
+  const captions = find(el, (e) => has(e, 'carousel-caption'))
+  const prev = find(el, (e) => has(e, 'carousel-control-prev'))[0]
+  const next = find(el, (e) => has(e, 'carousel-control-next'))[0]
+  if (prev || dots.length || captions.length) el.add.push('carousel-overlay')
+  for (const d of dots) d.add.push('position-absolute', 'bottom-0', 'start-50', 'translate-middle-x', 'mb-7', 'z-2')
+  for (const c of captions) {
+    let p = c.parent
+    while (p.tag && p !== el && !has(p, 'carousel-item')) p = p.parent
+    if (has(p, 'carousel-item')) p.add.push('position-relative')
+  }
+  if (!prev || !next) return
+  const siblings = prev.parent.children
+  if (siblings.indexOf(next) !== siblings.indexOf(prev) + 1 || !next.close) return
+  for (const b of [prev, next]) { b.drop.add('carousel-control-prev').add('carousel-control-next'); b.add.unshift('btn-icon', 'btn-subtle', 'theme-secondary') }
+  prev.before += '<div class="carousel-overlay-controls">' + prev.newline
+  next.after += next.newline + '</div>'
+  note('carousel-controls-moved', prev)
 }
 
 function formCheck (el, note) {
@@ -230,6 +249,7 @@ function classes (el, note) {
     if (!r) { push(c); continue }
     if (r.id) note(r.id, el, c)
     for (const x of r.to) {
+      if (x === 'text-center' && el.classes.some((y) => /^text-(start|end)$/.test(y))) continue
       if (x === 'fw-light' && el.classes.some((y) => y.startsWith('fw-'))) continue
       push(x)
     }
@@ -260,7 +280,8 @@ function scripts ({ text, line }, note) {
 function links (el, note) {
   const url = el.attr(el.tag === 'script' ? 'src' : 'href')?.value || ''
   if (el.tag === 'script' && /bootstrap[^/]*(\/|@5).*\.js|bootstrap(\.bundle)?(\.min)?\.js/.test(url) && el.attr('type')?.value !== 'module') note('script-tag', el)
-  if (el.tag === 'link' && /bootstrap@5/.test(url)) note('css-tag', el)
+  if (el.tag === 'link' && /bootstrap(-\w+)?\.rtl(\.min)?\.css/.test(url)) note('css-rtl', el)
+  else if (el.tag === 'link' && /bootstrap@5/.test(url)) note('css-tag', el)
 }
 
 // ---- output ----
@@ -318,6 +339,7 @@ function print (source, all) {
         put(at, el.close.start, multi ? pad + '  ' + el.append + '\n' + pad : el.append || '')
         put(el.close.start, el.close.end, `</${el.newTag || el.tag}>`)
       }
+      if (el.after) put(el.close.end, el.close.end, el.after)
     }
   }
   for (const [i, n] of dedent) {

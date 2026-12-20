@@ -57,13 +57,47 @@ test('dropdown becomes a menu next to its toggle', () => {
     <li><a class="dropdown-item" href="#">Action</a></li>
     <li><hr class="dropdown-divider"></li>
   </ul>
-</div>`, `<button class="btn btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false" data-bs-placement="bottom-end">Menu</button>
-<div class="menu">
-  <a class="menu-item" href="#">Action</a>
-  <hr class="menu-divider">
+</div>`, `<div>
+  <button class="btn btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false" data-bs-placement="bottom-end">Menu</button>
+  <div class="menu">
+    <a class="menu-item" href="#">Action</a>
+    <hr class="menu-divider">
+  </div>
 </div>`)
   eq('<li class="nav-item dropup"><a class="nav-link" data-bs-toggle="dropdown">x</a><div class="dropdown-menu dropdown-menu-lg-end"></div></li>',
     '<li class="nav-item"><a class="nav-link" data-bs-toggle="menu" data-bs-placement="top-start lg:top-end">x</a><div class="menu"></div></li>')
+})
+
+test('carousel controls, dots and captions stay on top of the slides', () => {
+  const s = `<div id="c" class="carousel slide">
+  <div class="carousel-indicators"><button data-bs-target="#c" data-bs-slide-to="0"></button></div>
+  <div class="carousel-inner">
+    <div class="carousel-item active"><div class="container"><div class="carousel-caption">Hi</div></div></div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#c" data-bs-slide="prev"></button>
+  <button class="carousel-control-next" type="button" data-bs-target="#c" data-bs-slide="next"></button>
+</div>`
+  const { html, notes } = convert(s)
+  assert.match(html, /<div class="carousel-overlay-controls">\s*<button class="btn-icon btn-subtle theme-secondary"[^>]*"prev"><\/button>\s*<button class="btn-icon btn-subtle theme-secondary"[^>]*"next"><\/button>\s*<\/div>\s*<\/div>$/)
+  assert.match(html, /class="carousel slide carousel-overlay"/)
+  assert.match(html, /class="carousel-item active position-relative"/)
+  assert.match(html, /class="carousel-indicators position-absolute bottom-0 /)
+  assert.deepEqual(notes.map((n) => [n.id, n.level]), [['carousel-caption', 'check'], ['carousel-controls-moved', 'check']])
+  // Not side by side: left for the reader, with a note.
+  assert.ok(ids(s.replace('</button>\n  <button class="carousel-control-next"', '</button><p></p><button class="carousel-control-next"')).includes('carousel-controls'))
+})
+
+test('dark tables stay dark', () => {
+  eq('<table class="table table-dark table-striped"></table>', '<table class="table table-striped" data-bs-theme="dark"></table>')
+  eq('<thead class="table-dark"></thead>', '<thead data-bs-theme="dark"></thead>')
+})
+
+test('a caption with its own alignment keeps it', () => {
+  assert.doesNotMatch(convert('<div class="carousel-caption text-start"></div>').html, /text-center/)
+})
+
+test('the RTL stylesheet gets a note', () => {
+  assert.deepEqual(ids('<link rel="stylesheet" href="/css/bootstrap.rtl.min.css">'), ['css-rtl'])
 })
 
 test('accordion becomes details and summary', () => {

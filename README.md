@@ -20,6 +20,10 @@ Bootstrap 6 is still an alpha. The rules are checked against **6.0.0-alpha.2** a
 
 It edits the text in place, so formatting, comments and template tags (PHP, Blade, ERB, Jinja, Handlebars, Vue, JSX) stay as they are. After that it lists, with line numbers, what it could not do for you or what will look a little different.
 
+**Sizes that differ from the migration guide:** `fs-1`, `fs-2`, `fs-3`, `display-2` and `display-4` go one step lower than the guide says. The guide's class is the same size only on a narrow window; on a desktop it is up to 25% bigger. `fs-3` and `fs-4` end up the same.
+
+**What v6 draws differently, and this tool leaves alone:** solid secondary buttons and badges are light gray, plain `h4` to `h6`, `.btn-lg` and `.navbar-brand` are smaller, and links in a `.nav` are gray.
+
 It does not convert your CSS, Sass or JavaScript. In `<script>` and `<style>` blocks it points at the old names. Classes built in code (`className={...}`, `:class`) are reported, not changed.
 
 Do not convert the same file twice, because the spacing would move again. With `--write` it refuses files that already have v6 classes.
@@ -28,7 +32,9 @@ Do not convert the same file twice, because the spacing would move again. With `
 
 The tests take every class name from the two published stylesheets. They fail if v6 removed a class that has no rule here, if a rule writes a class that v6 does not have, or if a spacing or radius class would change size. That is how one problem in alpha 2 showed up: the migration guide says to use `.print:d-none`, but the published CSS has no `print:` classes.
 
-I have not compared screenshots of pages before and after. If something looks wrong, [open an issue](https://github.com/jesusborobia3/bootstrap6-convert/issues) with the HTML.
+I also opened the 35 left-to-right [official examples](https://getbootstrap.com/docs/5.3/examples/) in Chromium, before and after converting, at 1280 and 390 px: `tools/compare.mjs` compares the position, size and color of every text, and a second script clicked every visible menu, dialog, drawer and collapse toggle: all of them opened. That run is also where the first version's mistakes with carousels, stacked dropdowns and dark tables came out. I have not done this with other templates, or with right-to-left pages.
+
+If something looks wrong, [open an issue](https://github.com/jesusborobia3/bootstrap6-convert/issues) with the HTML.
 
 ## Other tools
 

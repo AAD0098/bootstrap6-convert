@@ -34,7 +34,9 @@ export const NOTES = {
   'btn-check': todo('In v6 the input of a toggle button goes inside its label, and the label takes .btn-check.', 'components/buttons'),
   breadcrumb: check('v6 needs an empty <li class="breadcrumb-divider"></li> between items. Only one item was found, so add it if this is a loop.', 'components/breadcrumb'),
   'carousel-controls': todo('Previous and next are now normal buttons. Move them into a <div class="carousel-overlay-controls">.', 'components/carousel'),
-  'carousel-caption': todo('.carousel-caption is gone. Place the text with utilities or your own CSS.', 'components/carousel'),
+  'carousel-controls-moved': check('Previous and next are now at the bottom corners of the slide, not halfway up the sides.', 'components/carousel'),
+  'carousel-caption': check('.carousel-caption is gone. These utilities put the text in the same place.', 'components/carousel'),
+  'fs-4': check('v6 has no 1.5rem size on wide screens; this is 1.5 to 1.75rem.', 'utilities/font-size'),
   scrollspy: todo('Scrollspy no longer has offset and method. Use data-bs-top-margin.', 'components/scrollspy'),
   popper: todo('popperConfig is now floatingConfig, because Popper was replaced by Floating UI.', 'getting-started/javascript'),
   rgb: todo('The --bs-*-rgb variables are gone. Use color-mix(in oklab, var(--bs-primary), transparent 50%).', 'guides/migration'),
@@ -45,5 +47,6 @@ export const NOTES = {
   jquery: todo('The jQuery plugins are gone in v6.', 'getting-started/javascript'),
   'css-selectors': todo('Your own CSS or JavaScript uses a Bootstrap 5 class name. It is not converted.'),
   'script-tag': todo('The v6 script only works with type="module", from the 6.0 URL.', 'getting-started/javascript'),
+  'css-rtl': todo('v6 has no separate RTL stylesheet. Load the normal one and keep dir="rtl" on <html>.', 'getting-started/introduction'),
   'css-tag': todo('Load the v6 stylesheet here, and drop the old integrity attribute.', 'getting-started/introduction')
 }

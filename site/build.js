@@ -25,6 +25,7 @@ const BY_HAND = {
   'navbar-dark': ['', 'Use data-bs-theme="dark".'],
   'dropdown-menu-dark': ['', 'Use data-bs-theme="dark".'],
   'carousel-dark': ['', 'Use data-bs-theme="dark".'],
+  'table-dark': ['', 'Use data-bs-theme="dark".'],
   'card-title': ['', 'No styles in v6. You can leave it.'],
   'card-text': ['', 'No styles in v6. You can leave it.'],
   'dropdown-menu-end': ['', 'Use data-bs-placement="bottom-end" on the toggle.'],

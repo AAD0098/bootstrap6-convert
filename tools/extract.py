@@ -26,6 +26,21 @@ def rem(x):
     return 0.0 if x.strip() == "0" else float(x.replace("rem", ""))
 
 
+def size(x):
+    """font-size -> [min rem, rem, vw, max rem], for calc() in v5 and clamp() in v6."""
+    m = re.fullmatch(r"clamp\(([\d.]+)rem, ([\d.]+)rem \+ ([\d.]+)vw, ([\d.]+)rem\)", x)
+    if m:
+        return [float(g) for g in m.groups()]
+    m = re.fullmatch(r"calc\(([\d.]+)rem \+ ([\d.]+)vw\)", x)
+    return [0, float(m[1]), float(m[2]), 99] if m else [0, rem(x), 0, 99]
+
+
+def sizes5(css, name):
+    # The first rule is the fluid one; the one inside @media (min-width: 1200px) is the final size.
+    found = re.findall(r"\.%s \{[^}]*?font-size: ([^;!]+?)(?: !important)?;" % name, css)
+    return {"fluid": size(found[0]), "wide": size(found[-1])[1]}
+
+
 v5, v6 = (pathlib.Path(p).read_text() for p in sys.argv[1:3])
 named = {"1": "-sm", "2": "", "3": "-lg", "4": "-xl", "5": "-xxl"}
 data = {
@@ -33,6 +48,8 @@ data = {
     "spacer5": {k: rem(re.search(r"\n\.p-%s \{\s*padding: ([^ ;]+)" % k, v5)[1]) for k in "012345"},
     "spacer6": {k: rem(x) for k, x in re.findall(r"--bs-spacer-(\d+): ([^;]+);", v6)},
     "radius5": {"0": 0.0, **{k: rem(re.search(r"--bs-border-radius%s: ([^;]+);" % n, v5)[1]) for k, n in named.items()}},
+    "font5": {n: sizes5(v5, n) for n in [f"{p}-{k}" for p in ("fs", "display") for k in "123456"]},
+    "font6": {k: size(x) for k, x in re.findall(r"--bs-font-size-([\w]+): ([^;]+);", v6)},
     "radius6": {k: rem(x) for k, x in re.findall(r"--bs-radius-(\d): ([^;]+);", v6)},
 }
 (pathlib.Path(__file__).parent.parent / "test" / "classes.json").write_text(json.dumps(data, indent=0))

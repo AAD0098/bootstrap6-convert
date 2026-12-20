@@ -25,4 +25,4 @@ thead th { position: sticky; top: 0; background: Canvas; }
 .silent td:first-child { box-shadow: inset 3px 0 light-dark(#c60, #fa4); }
 input[type=search] { font: inherit; padding: .2rem .5rem; width: 16rem; max-width: 100%; }
 footer { margin-top: 3rem; border-top: 1px solid var(--line); font-size: .9rem; }
-@media (max-width: 50rem) { .panes { grid-template-columns: 1fr; } textarea { height: 16rem; } }
+@media (max-width: 50rem) { .small { display: block; overflow-x: auto; } .small th, .small td { padding: .3rem .4rem; } .panes { grid-template-columns: 1fr; } textarea { height: 16rem; } }

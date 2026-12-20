@@ -3,11 +3,14 @@
 
 const THEMES = 'primary|secondary|success|danger|warning|info'
 
-// v5 key -> v6 key with the same size. Checked against both stylesheets in test/values.test.js.
+// v5 key -> v6 key with the same size. Checked against both stylesheets in test/classes.test.js.
 export const SPACER = { 0: '0', 1: '1', 2: '3', 3: '5', 4: '7', 5: '12' }
 export const RADIUS = { 0: '0', 1: '3', 2: '4', 3: '5', 4: '9', 5: '9' }
-const FONT = { 1: '4xl', 2: '3xl', 3: '2xl', 4: 'xl', 5: 'lg', 6: 'md' }
-const DISPLAY = { 1: '6xl', 2: '6xl', 3: '5xl', 4: '5xl', 5: '4xl', 6: '3xl' }
+// Closest size on a desktop; when two tie, the closest on a phone. The migration guide goes one step up for fs-1 to fs-3,
+// display-2 and display-4 because it compares the smallest size of each clamp(); on a desktop that
+// makes the text up to 25% bigger. Checked against both stylesheets in test/classes.test.js.
+export const FONT = { 1: '3xl', 2: '2xl', 3: 'xl', 4: 'xl', 5: 'lg', 6: 'md' }
+export const DISPLAY = { 1: '6xl', 2: '5xl', 3: '5xl', 4: '4xl', 5: '4xl', 6: '3xl' }
 
 const INFIX = new RegExp('^(align-content|align-items|align-self|col|column-gap|d|flex|float|g|gap|gx|gy|' +
   'justify-content|m|mb|me|ms|mt|mx|my|object-fit|offset|order|p|pb|pe|ps|pt|px|py|row-cols|row-gap|sticky|text|' +
@@ -70,7 +73,6 @@ const EXACT = {
   'alert-light': check('light-dark', 'theme-secondary'),
   'alert-dark': check('light-dark', 'theme-inverse'),
   'table-light': check('light-dark', 'theme-secondary'),
-  'table-dark': check('light-dark', 'theme-inverse'),
   'list-group-item-light': check('light-dark', 'theme-secondary'),
   'list-group-item-dark': check('light-dark', 'theme-inverse'),
   'focus-ring-light': check('light-dark', 'theme-secondary'),
@@ -88,7 +90,8 @@ const EXACT = {
   'carousel-control-next-icon': ok('carousel-icon-next'),
   'carousel-control-prev': check('carousel-controls', 'btn-icon'),
   'carousel-control-next': check('carousel-controls', 'btn-icon'),
-  'carousel-caption': check('carousel-caption'),
+  'carousel-caption': check('carousel-caption', 'position-absolute', 'bottom-0', 'start-50', 'translate-middle-x',
+    'w-75', 'py-6', 'mb-6', 'fg-white', 'text-center'),
   'accordion-collapse': check('accordion'),
   'accordion-button': check('accordion'),
   'modal-dialog': check('modal'),
@@ -121,7 +124,7 @@ const opacity = (n, ...to) => /[27]5/.test(n) ? check('opacity', ...to) : ok(...
 
 const PATTERNS = [
   [/^d-print-(.+)$/, (m) => check('print', 'print:d-' + m[1])],
-  [/^fs-([1-6])$/, (m) => ok('fs-' + FONT[m[1]])],
+  [/^fs-([1-6])$/, (m) => m[1] === '4' ? check('fs-4', 'fs-xl') : ok('fs-' + FONT[m[1]])],
   [/^display-([1-6])$/, (m) => check('display', 'fs-' + DISPLAY[m[1]], 'fw-light')],
   [/^rounded-(top-|end-|bottom-|start-)?([0-5])$/, (m) => m[2] === '5'
     ? check('rounded-5', 'rounded-' + (m[1] || '') + '9') : ok('rounded-' + (m[1] || '') + RADIUS[m[2]])],
