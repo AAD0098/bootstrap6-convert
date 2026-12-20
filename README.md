@@ -11,6 +11,8 @@ npx github:jesusborobia3/bootstrap6-convert src --write  # saves the files; comm
 
 Bootstrap 6 is still an alpha. The rules are checked against **6.0.0-alpha.2** and names can change before the final version.
 
+For scripts, run `bootstrap6-convert src --format json`. It prints one JSON object with `files`, `total`, `changed` (a count) and `write` (a boolean). Each file has a `path`, a `changed` flag and a `notes` array, even when nothing needs changing. The flag means the file would change in a preview or was saved with `--write`. Files refused by `--write` have `changed: false` and an `already-v6` note.
+
 ## What it converts
 
 - **Classes:** breakpoints (`col-md-6` → `md:col-6`), buttons and colors (`btn-primary` → `btn-solid theme-primary`), text, links, font sizes and the rest.
