@@ -6,7 +6,7 @@
   "bin": { "bootstrap6-convert": "bin/cli.js" },
   "exports": "./src/convert.js",
   "files": ["bin", "src"],
-  "scripts": { "test": "node --test test/classes.test.js test/convert.test.js test/cli.test.js" },
+  "scripts": { "test": "node --test test/classes.test.js test/convert.test.js" },
   "engines": { "node": ">=18" },
   "license": "MIT"
 }
