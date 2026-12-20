@@ -53,8 +53,14 @@ $('copy').onclick = async () => {
   setTimeout(() => { $('copy').textContent = 'Copy' }, 1500)
 }
 const rows = [...document.querySelectorAll('#classes tbody tr')]
-$('q').oninput = () => {
+function filterRows () {
   const q = $('q').value.trim().toLowerCase().replace(/^\./, '')
   for (const r of rows) r.hidden = !r.textContent.toLowerCase().includes(q)
+}
+$('q').oninput = filterRows
+const initialQuery = new URLSearchParams(location.search).get('q')
+if (initialQuery) {
+  $('q').value = initialQuery
+  filterRows()
 }
 run()

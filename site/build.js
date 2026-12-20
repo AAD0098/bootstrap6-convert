@@ -40,7 +40,7 @@ for (const c of v5) {
   // One line per family is enough for breakpoints; the pattern is explained above the table.
   if (RESPONSIVE.test(c) && !/^(form-select|spinner|modal)/.test(c)) continue
   const [to, why] = BY_HAND[c] || [r.to.join(' '), r.id ? NOTES[r.id].text : '']
-  rows.push(`<tr id="${esc(c)}"${inV6.has(c) ? ' class="silent"' : ''}><td><code>${esc(c)}</code></td><td>${to ? `<code>${esc(to)}</code>` : 'removed'}</td>` +
+  rows.push(`<tr id="${esc(c)}"${inV6.has(c) ? ' class="silent"' : ''}><td><a href="#${esc(c)}"><code>${esc(c)}</code></a></td><td>${to ? `<code>${esc(to)}</code>` : 'removed'}</td>` +
     `<td>${inV6.has(c) ? 'Still exists in v6, with another size. ' : ''}${esc(why)}</td></tr>`)
 }
 
