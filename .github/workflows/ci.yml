@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: node site/build.js dist
+      - name: The command line works
+        run: |
+          echo '<a class="btn btn-primary p-3">x</a>' > /tmp/a.html
+          node bin/cli.js --write /tmp/a.html
+          grep -q 'btn btn-solid theme-primary p-5' /tmp/a.html

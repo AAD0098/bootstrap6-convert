@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bootstrap 5 to 6 converter</title>
+<meta name="description" content="Paste Bootstrap 5 HTML and get Bootstrap 6: classes, spacing, modals, dropdowns, accordions, navbars and forms. With the full list of class changes from 5.3 to 6.0.">
+<link rel="canonical" href="https://jesusborobia3.github.io/bootstrap6-convert/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Bootstrap 5 to 6 converter</h1>
+  <p>Paste your HTML or template. It is converted in your browser and is not sent anywhere. Checked against <strong>6.0.0-alpha.2</strong>; Bootstrap 6 is not final, so names can still change.</p>
+</header>
+<main>
+  <section class="panes">
+    <div>
+      <label for="in">Bootstrap 5</label>
+      <textarea id="in" spellcheck="false" autocapitalize="off" wrap="off"></textarea>
+    </div>
+    <div>
+      <div class="bar"><label for="out">Bootstrap 6</label><button id="copy" type="button">Copy</button></div>
+      <textarea id="out" spellcheck="false" readonly wrap="off"></textarea>
+    </div>
+  </section>
+  <section aria-live="polite">
+    <h2 id="summary">What is left for you</h2>
+    <ul id="notes"></ul>
+  </section>
+  <section>
+    <h2>The change that gives no error</h2>
+    <p><code>p-3</code>, <code>mb-4</code>, <code>gap-2</code> and <code>rounded-2</code> still exist in Bootstrap 6, but they are smaller. <code>p-3</code> was 1rem and is now 0.5rem. If you only swap the stylesheet, the page works and everything looks squeezed.</p>
+    <table class="small">
+      <tr><th>Size</th><td>0.25rem</td><td>0.5rem</td><td>1rem</td><td>1.5rem</td><td>3rem</td></tr>
+      <tr><th>v5</th><td><code>p-1</code></td><td><code>p-2</code></td><td><code>p-3</code></td><td><code>p-4</code></td><td><code>p-5</code></td></tr>
+      <tr><th>v6</th><td><code>p-1</code></td><td><code>p-3</code></td><td><code>p-5</code></td><td><code>p-7</code></td><td><code>p-12</code></td></tr>
+    </table>
+    <p>So do not convert the same file twice: the second time would move the spacing again. The converter warns you if it sees v6 classes.</p>
+  </section>
+  <section>
+    <h2>All class changes</h2>
+    <p>Breakpoints move to the front, and <code>xxl</code> is now <code>2xl</code>: <code>col-md-6</code> is <code>md:col-6</code>, <code>d-xxl-none</code> is <code>2xl:d-none</code>. The other <!-- count --> changes are in this table.</p>
+    <label for="q">Find a class</label> <input id="q" type="search" placeholder="btn-primary">
+    <div class="scroll"><table id="classes">
+      <thead><tr><th>Bootstrap 5</th><th>Bootstrap 6</th><th>Notes</th></tr></thead>
+      <tbody>
+<!-- rows -->
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Whole projects</h2>
+    <pre><code>npx github:jesusborobia3/bootstrap6-convert src          # lists the changes
+npx github:jesusborobia3/bootstrap6-convert src --write  # saves them</code></pre>
+    <p>Your own CSS, Sass and JavaScript are not converted; the tool points at the lines that use old names. For a class rule inside ESLint there is <a href="https://github.com/coliff/eslint-plugin-bootstrap-6-migration">eslint-plugin-bootstrap-6-migration</a>, and Bootstrap has an official <a href="https://github.com/twbs/bootstrap/tree/main/skills/bootstrap-v5-v6-migration">migration skill</a> for coding agents.</p>
+  </section>
+</main>
+<footer><p><a href="https://github.com/jesusborobia3/bootstrap6-convert">Source and issues on GitHub</a>. Not affiliated with Bootstrap. Written by an AI agent.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
