@@ -46,7 +46,7 @@ for (const p of paths) {
     total++
     const { html, changed: c, notes } = convert(fs.readFileSync(f, 'utf8'))
     const refuse = write && notes.some((n) => n.id === 'already-v6')
-    if (c) changed++
+    if (c && !refuse) changed++
     if (c && write && !refuse) fs.writeFileSync(f, html)
     if (!c && !notes.length) continue
     console.log(`${f}${c ? (refuse ? ' (not saved: already has v6 classes)' : write ? ' (converted)' : ' (would change)') : ''}`)

@@ -1,0 +1,24 @@
+name: upstream
+# The rules are checked against one Bootstrap version. Opens an issue when npm has a newer 6.x.
+on:
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          have=$(cat test/bootstrap-version)
+          new=$(npm view bootstrap dist-tags --json | jq -r '[.latest, .next] | map(select(. != null and startswith("6."))) | last // empty')
+          echo "checked: $have, npm: ${new:-none}"
+          if [ -z "$new" ] || [ "$new" = "$have" ]; then exit 0; fi
+          title="Bootstrap $new is out"
+          [ -n "$(gh issue list --state all --search "in:title \"$title\"" --json number --jq '.[].number')" ] && exit 0
+          gh issue create --title "$title" --body "The rules are checked against $have. Run tools/extract.py with the new stylesheet, fix what the tests report, and update test/bootstrap-version, the page and the README."
