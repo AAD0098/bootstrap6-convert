@@ -35,5 +35,5 @@ data = {
     "radius5": {"0": 0.0, **{k: rem(re.search(r"--bs-border-radius%s: ([^;]+);" % n, v5)[1]) for k, n in named.items()}},
     "radius6": {k: rem(x) for k, x in re.findall(r"--bs-radius-(\d): ([^;]+);", v6)},
 }
-pathlib.Path(__file__).parent.parent / "test" / "classes.json".write_text(json.dumps(data, indent=0))
+(pathlib.Path(__file__).parent.parent / "test" / "classes.json").write_text(json.dumps(data, indent=0))
 print(len(data["v5"]), len(data["v6"]), data["spacer6"], data["radius5"])
